@@ -12,8 +12,8 @@ Hermes QQ Bot "灵魂不在线" 一键诊断与修复工具
 
 ```bash
 # 克隆仓库
-git clone https://github.com/yourname/hermes-qqbot-fix-soul-offline.git
-cd hermes-qqbot-fix-soul-offline
+git clone https://github.com/aludik3/Funny-code.git
+cd Funny-code
 
 # 运行诊断
 chmod +x diagnose.sh
