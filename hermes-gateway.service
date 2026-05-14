@@ -1,0 +1,30 @@
+[Unit]
+Description=Hermes Agent Gateway - Messaging Platform Integration
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python -m hermes_cli.main gateway run --replace
+# ExecStop 修复：关机时正常退出，避免 systemd 误重启
+# hermes gateway stop 会写入 planned stop marker，gateway 以 exit code 0 退出
+ExecStop=/usr/bin/python -m hermes_cli.main gateway stop
+WorkingDirectory=/home/YOUR_USERNAME/.hermes/hermes-agent
+Environment="VIRTUAL_ENV=/home/YOUR_USERNAME/.hermes/hermes-agent/venv"
+Environment="PATH=/home/YOUR_USERNAME/.hermes/hermes-agent/venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Environment="HERMES_HOME=/home/YOUR_USERNAME/.hermes"
+Restart=always
+RestartSec=5
+RestartMaxDelaySec=300
+RestartSteps=5
+RestartForceExitStatus=75
+KillMode=mixed
+KillSignal=SIGTERM
+ExecReload=/bin/kill -USR1 $MAINPID
+TimeoutStopSec=210
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
