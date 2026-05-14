@@ -41,9 +41,18 @@ GitHub Issues:
 | 层级 | 手段 | 作用 |
 |------|------|------|
 | 进程级 | systemd `Restart=always` | 崩溃秒级自动拉起 |
-| 关机处理 | systemd `ExecStop` + `hermes gateway stop` | 关机时正常退出，避免误重启 |
+| 关机处理 | systemd `ExecStop` + helper 脚本 | 关机时正常退出，避免误重启 |
 | 兜底 | crontab 健康检查 | 防止静默假活 |
 | 代理 | QQ API 直连 | 减少网络波动触发 |
+
+## v0.1 → v0.2 对比
+
+v0.1 的 ExecStop 方案有两个致命缺陷：
+
+| 问题 | v0.1 方案 | v0.2 方案 |
+|------|-----------|-----------|
+| 循环调用 | `ExecStop=hermes gateway stop` — stop 内部调 `systemctl stop`，ExecStop 本身就是 systemd stop 的一部分，形成循环 → gateway 仍以 exit code 1 退出 | `ExecStop=gateway-stop-helper.py` — 直接写 marker + 发 SIGTERM，不经过 hermes gateway stop |
+| 配置被覆盖 | 直接编辑 `hermes-gateway.service` 加 ExecStop，下次 `hermes gateway install` 就被覆盖 | 用 systemd drop-in override（`.d/execstop.conf`），不会被覆盖 |
 
 ## 四、操作步骤
 
